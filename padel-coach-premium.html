@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PadelStudio · Madrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --g0: #F0F6EA;
+  --g1: #C8E0B0;
+  --g2: #5C9118;
+  --g3: #3B6D11;
+  --g4: #1E3D08;
+  --ink: #0A1604;
+  --muted: #567044;
+  --surface: #F8FCF4;
+  --white: #ffffff;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--g0);
+  color: var(--ink);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--g2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width .25s, height .25s, background .25s, border-radius .25s;
+  mix-blend-mode: multiply;
+}
+#cursor-ring {
+  position: fixed;
+  width: 38px; height: 38px;
+  border: 1.5px solid var(--g2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  opacity: 0.6;
+  transition: width .4s ease, height .4s ease, opacity .3s;
+}
+body.cursor-hover #cursor { width: 48px; height: 48px; background: var(--g3); opacity: 0.25; border-radius: 50%; }
+body.cursor-hover #cursor-ring { width: 48px; height: 48px; opacity: 0; }
+body.cursor-text #cursor { width: 3px; height: 32px; border-radius: 2px; background: var(--g2); }
+body.cursor-text #cursor-ring { opacity: 0; }
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 48px;
+  transition: padding .4s ease, background .4s ease, backdrop-filter .4s ease;
+}
+nav.scrolled {
+  padding: 16px 48px;
+  background: rgba(240,246,234,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(14,28,6,0.08);
+}
+.logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--g4);
+}
+.logo em { font-style: italic; color: var(--g2); }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 1px;
+  background: var(--g2);
+  transition: width .3s ease;
+}
+.nav-links a:hover::after { width: 100%; }
+.nav-links a:hover { color: var(--ink); }
+.nav-cta {
+  background: var(--ink);
+  color: var(--g0);
+  border: none;
+  padding: 11px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: none;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.nav-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--g3);
+  transform: translateY(101%);
+  transition: transform .35s cubic-bezier(.76,0,.24,1);
+}
+.nav-cta:hover::before { transform: translateY(0); }
+.nav-cta span { position: relative; z-index: 1; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 48px 64px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-court {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.hero-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--g2);
+  margin-bottom: 20px;
+  opacity: 0;
+}
+
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(56px, 9vw, 120px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+.title-line { display: block; overflow: hidden; }
+.title-inner { display: block; transform: translateY(110%); }
+.title-line em { font-style: italic; color: var(--g2); }
+
+.hero-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  opacity: 0;
+}
+.hero-sub {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 360px;
+  line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 12px; flex-shrink: 0; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  cursor: none;
+  border-radius: 2px;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.01em;
+  transition: color .3s;
+}
+.btn-fill { background: var(--g2); color: white; }
+.btn-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--g4);
+  transform: translateY(101%);
+  transition: transform .35s cubic-bezier(.76,0,.24,1);
+}
+.btn-fill:hover::before { transform: translateY(0); }
+.btn span { position: relative; z-index: 1; }
+.btn-line {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(10,22,4,0.2);
+  transition: border-color .3s, background .3s, color .3s;
+}
+.btn-line:hover { background: var(--ink); color: var(--g0); border-color: var(--ink); }
+.btn-arrow { font-size: 16px; transition: transform .3s; position: relative; z-index: 1; }
+.btn:hover .btn-arrow { transform: translateX(4px); }
+
+/* ── SCROLL TICKER ── */
+.ticker-wrap {
+  overflow: hidden;
+  border-top: 1px solid rgba(10,22,4,0.1);
+  border-bottom: 1px solid rgba(10,22,4,0.1);
+  padding: 14px 0;
+  margin-bottom: 100px;
+}
+.ticker {
+  display: flex;
+  gap: 0;
+  white-space: nowrap;
+  animation: ticker 20s linear infinite;
+}
+.ticker-item {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 32px;
+  flex-shrink: 0;
+}
+.ticker-dot { color: var(--g2); margin-right: 32px; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ── SECTION WRAPPER ── */
+.site { max-width: 1140px; margin: 0 auto; padding: 0 48px; }
+
+/* ── STATS ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-bottom: 120px;
+}
+.stat-card {
+  background: var(--surface);
+  padding: 44px 36px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--g2);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s cubic-bezier(.76,0,.24,1);
+}
+.stat-card:hover::after { transform: scaleX(1); }
+.stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 54px;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-num em { font-style: italic; color: var(--g2); }
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── ABOUT ── */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+  align-items: center;
+  margin-bottom: 140px;
+}
+.about-visual {
+  aspect-ratio: 3/4;
+  background: var(--g1);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.about-visual-inner {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1.1);
+  transition: transform 1.2s cubic-bezier(.25,.46,.45,.94);
+}
+.about-visual:hover .about-visual-inner { transform: scale(1.0); }
+.about-badge {
+  position: absolute;
+  bottom: 20px; right: 20px;
+  background: var(--ink);
+  color: var(--g0);
+  font-size: 11px;
+  padding: 8px 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.section-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--g2);
+  margin-bottom: 20px;
+  display: block;
+}
+.reveal-heading {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(32px, 4vw, 50px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+.reveal-heading em { font-style: italic; color: var(--g2); }
+.about-text p {
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 16px;
+  font-size: 15.5px;
+}
+.credentials { margin-top: 36px; display: flex; flex-direction: column; gap: 12px; }
+.cred-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(10,22,4,0.07);
+}
+.cred-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  color: var(--g2);
+  font-style: italic;
+  min-width: 22px;
+}
+
+/* ── SERVICES ── */
+.services { margin-bottom: 140px; }
+.services-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 2px;
+}
+.services-header .reveal-heading { margin-bottom: 0; }
+.services-meta { font-size: 13px; color: var(--muted); max-width: 240px; text-align: right; line-height: 1.6; }
+
+.service-grid { display: flex; flex-direction: column; gap: 2px; margin-top: 24px; }
+.service-card {
+  background: var(--surface);
+  padding: 36px 40px;
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 40px;
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--g4);
+  transform: translateX(-101%);
+  transition: transform .5s cubic-bezier(.76,0,.24,1);
+}
+.service-card:hover::before { transform: translateX(0); }
+.service-card:hover .s-num { color: rgba(255,255,255,0.15); }
+.service-card:hover .s-title { color: white; }
+.service-card:hover .s-desc { color: rgba(255,255,255,0.55); }
+.service-card:hover .s-price { color: rgba(255,255,255,0.9); }
+.service-card:hover .s-arrow { color: white; transform: translateX(6px); }
+.s-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  color: var(--g1);
+  letter-spacing: -0.04em;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+  transition: color .3s;
+}
+.s-body { position: relative; z-index: 1; }
+.s-title { font-size: 18px; font-weight: 500; color: var(--ink); margin-bottom: 4px; transition: color .3s; }
+.s-desc { font-size: 14px; color: var(--muted); line-height: 1.5; transition: color .3s; }
+.s-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+.s-price { font-size: 15px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: color .3s; }
+.s-arrow {
+  font-size: 20px;
+  color: var(--muted);
+  transition: transform .3s, color .3s;
+}
+
+/* ── MARQUEE QUOTE ── */
+.quote-section {
+  background: var(--g4);
+  padding: 90px 0;
+  margin-bottom: 140px;
+  overflow: hidden;
+}
+.quote-track {
+  display: flex;
+  gap: 0;
+  animation: ticker 28s linear infinite;
+  white-space: nowrap;
+}
+.quote-piece {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(36px, 5vw, 68px);
+  color: rgba(255,255,255,0.08);
+  letter-spacing: -0.03em;
+  padding: 0 48px;
+  flex-shrink: 0;
+  font-style: italic;
+}
+.quote-piece.lit { color: rgba(255,255,255,0.9); }
+.quote-center {
+  position: absolute;
+  left: 0; right: 0;
+  text-align: center;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 80px;
+  pointer-events: none;
+}
+.quote-section { position: relative; }
+
+/* ── TESTIMONIAL CARD ── */
+.testimonial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 140px; }
+.testi-card {
+  background: var(--surface);
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.testi-card.featured { background: var(--g3); color: var(--g0); grid-column: 1 / -1; }
+.testi-quote {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(20px, 2.5vw, 28px);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin-bottom: 28px;
+  font-style: italic;
+}
+.testi-card.featured .testi-quote { color: white; font-size: clamp(24px, 3.5vw, 40px); max-width: 800px; }
+.testi-attr { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.testi-card.featured .testi-attr { color: rgba(240,246,234,0.45); }
+.testi-star { color: var(--g2); font-size: 13px; margin-bottom: 20px; letter-spacing: 2px; }
+.testi-card.featured .testi-star { color: var(--g1); }
+
+/* ── CTA ── */
+.cta-block {
+  text-align: center;
+  padding: 80px 0 120px;
+}
+.cta-block .reveal-heading { font-size: clamp(40px, 6vw, 80px); margin-bottom: 20px; }
+.cta-block p { color: var(--muted); margin-bottom: 48px; font-size: 17px; }
+.cta-block .btn { font-size: 16px; padding: 18px 44px; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid rgba(10,22,4,0.1);
+  padding: 40px 0 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 16px;
+  color: var(--g4);
+}
+.footer-logo em { color: var(--g2); font-style: italic; }
+.footer-copy { font-size: 12px; color: var(--muted); }
+.footer-links { display: flex; gap: 28px; }
+.footer-links a {
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: color .2s;
+}
+.footer-links a:hover { color: var(--ink); }
+
+/* ── SCROLL REVEAL BASE ── */
+.reveal { opacity: 0; transform: translateY(30px); }
+.reveal-left { opacity: 0; transform: translateX(-30px); }
+.reveal-scale { opacity: 0; transform: scale(0.95); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  .hero { padding: 0 24px 48px; }
+  .site { padding: 0 24px; }
+  .about { grid-template-columns: 1fr; gap: 48px; }
+  .service-card { grid-template-columns: 1fr; gap: 12px; }
+  .s-right { justify-content: flex-start; }
+  .testimonial-grid { grid-template-columns: 1fr; }
+  .testi-card.featured { grid-column: 1; }
+  .stats { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 20px; text-align: center; }
+  body { cursor: auto; }
+  #cursor, #cursor-ring { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">Padel<em>Studio</em></div>
+  <ul class="nav-links">
+    <li><a href="#about">Coaching</a></li>
+    <li><a href="#services">Sessions</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta"><span>Book a session</span></button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <svg class="hero-court" id="heroSvg" viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect x="80" y="40" width="1040" height="670" fill="none" stroke="#3B6D11" stroke-width="2"/>
+    <line x1="600" y1="40" x2="600" y2="710" stroke="#3B6D11" stroke-width="1.5"/>
+    <rect x="80" y="200" width="1040" height="310" fill="none" stroke="#3B6D11" stroke-width="1.2"/>
+    <line x1="80" y1="355" x2="1120" y2="355" stroke="#3B6D11" stroke-width="1.2"/>
+    <circle cx="600" cy="355" r="54" fill="none" stroke="#3B6D11" stroke-width="1.2"/>
+    <path d="M80 160 L80 40 L200 40" fill="none" stroke="#3B6D11" stroke-width="1"/>
+    <path d="M1120 160 L1120 40 L1000 40" fill="none" stroke="#3B6D11" stroke-width="1"/>
+    <path d="M80 590 L80 710 L200 710" fill="none" stroke="#3B6D11" stroke-width="1"/>
+    <path d="M1120 590 L1120 710 L1000 710" fill="none" stroke="#3B6D11" stroke-width="1"/>
+    <rect x="80" y="40" width="1040" height="670" fill="#4a8a10" fill-opacity="0.03"/>
+  </svg>
+  <div class="hero-noise"></div>
+
+  <p class="hero-label">Madrid · Private Coaching · Est. 2012</p>
+
+  <h1 class="hero-title">
+    <span class="title-line"><span class="title-inner">Play better.</span></span>
+    <span class="title-line"><span class="title-inner"><em>Think faster.</em></span></span>
+    <span class="title-line"><span class="title-inner">Win more.</span></span>
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-sub">Private and small-group padel training for players who want to compete seriously — not just show up.</p>
+    <div class="hero-actions">
+      <button class="btn btn-fill"><span>Book a free trial</span><span class="btn-arrow">→</span></button>
+      <button class="btn btn-line"><span>View packages</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">Private lessons</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Group coaching</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Video analysis</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Match strategy</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Fitness drills</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">WPT-level technique</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Private lessons</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Group coaching</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Video analysis</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Match strategy</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Fitness drills</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">WPT-level technique</span><span class="ticker-dot">·</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="site">
+  <div class="stats">
+    <div class="stat-card reveal">
+      <div class="stat-num"><em>340</em>+</div>
+      <div class="stat-label">Students coached</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">12<em>yr</em></div>
+      <div class="stat-label">Professional experience</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">94<em>%</em></div>
+      <div class="stat-label">Ranked within 6 months</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="site">
+  <div class="about" id="about">
+    <div class="about-visual reveal-scale">
+      <div class="about-visual-inner">
+        <svg viewBox="0 0 300 375" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="375" fill="#C8E0B0"/>
+          <!-- Court pattern background -->
+          <rect x="20" y="20" width="260" height="335" fill="none" stroke="#a8cc88" stroke-width="1"/>
+          <line x1="150" y1="20" x2="150" y2="355" stroke="#a8cc88" stroke-width="0.8"/>
+          <circle cx="150" cy="187" r="24" fill="none" stroke="#a8cc88" stroke-width="0.8"/>
+          <!-- Coach figure -->
+          <circle cx="150" cy="90" r="36" fill="#27500A"/>
+          <rect x="110" y="128" width="80" height="105" rx="4" fill="#3B6D11"/>
+          <rect x="90" y="136" width="28" height="65" rx="13" fill="#3B6D11"/>
+          <rect x="182" y="136" width="28" height="72" rx="13" fill="#3B6D11"/>
+          <!-- Racquet -->
+          <ellipse cx="222" cy="152" rx="24" ry="30" fill="none" stroke="#5C9118" stroke-width="2.5"/>
+          <line x1="222" y1="122" x2="222" y2="182" stroke="#5C9118" stroke-width="1.5"/>
+          <line x1="198" y1="152" x2="246" y2="152" stroke="#5C9118" stroke-width="1.5"/>
+          <line x1="205" y1="131" x2="239" y2="173" stroke="#5C9118" stroke-width="0.8"/>
+          <line x1="239" y1="131" x2="205" y2="173" stroke="#5C9118" stroke-width="0.8"/>
+          <rect x="215" y="182" width="14" height="42" rx="5" fill="#1E3D08"/>
+          <!-- Legs -->
+          <rect x="110" y="235" width="34" height="88" rx="5" fill="#3B6D11"/>
+          <rect x="156" y="235" width="34" height="88" rx="5" fill="#3B6D11"/>
+          <!-- Shoes -->
+          <rect x="106" y="315" width="42" height="12" rx="3" fill="#0A1604"/>
+          <rect x="152" y="315" width="42" height="12" rx="3" fill="#0A1604"/>
+        </svg>
+      </div>
+      <div class="about-badge">Est. 2012</div>
+    </div>
+
+    <div class="about-text">
+      <span class="section-label reveal">The coach</span>
+      <h2 class="reveal-heading reveal">Twelve years.<br><em>One obsession.</em></h2>
+      <p class="reveal">I'm Marcos Vidal — former WPT touring player, now full-time coach. I've spent over a decade breaking down what separates good padel from great padel, and teaching it in a way that actually sticks.</p>
+      <p class="reveal">My approach is technical first, competitive second. Before working on match strategy, we fix the fundamentals — grip, positioning, and court geometry — so everything else builds on solid ground.</p>
+      <div class="credentials">
+        <div class="cred-item reveal"><span class="cred-num">01</span> WPT Professional Circuit, 2010–2017</div>
+        <div class="cred-item reveal"><span class="cred-num">02</span> FEP Level 3 Certified Coach</div>
+        <div class="cred-item reveal"><span class="cred-num">03</span> Head coach, Real Club de Padel Madrid</div>
+        <div class="cred-item reveal"><span class="cred-num">04</span> Video analysis included in every block</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div class="site" id="services">
+  <div class="services">
+    <div class="services-header reveal">
+      <div>
+        <span class="section-label">What we offer</span>
+        <h2 class="reveal-heading" style="margin-bottom:0">Pick your format</h2>
+      </div>
+      <p class="services-meta">Three ways to train. One goal — to make you a better player.</p>
+    </div>
+    <div class="service-grid">
+      <div class="service-card reveal">
+        <div class="s-num">01</div>
+        <div class="s-body">
+          <div class="s-title">Private lesson</div>
+          <div class="s-desc">One-on-one sessions built entirely around your game — technique, footwork, live drills.</div>
+        </div>
+        <div class="s-right">
+          <span class="s-price">From €80 / hr</span>
+          <span class="s-arrow">→</span>
+        </div>
+      </div>
+      <div class="service-card reveal">
+        <div class="s-num">02</div>
+        <div class="s-body">
+          <div class="s-title">Duo training</div>
+          <div class="s-desc">Train with a partner. Same quality coaching, split the cost — without splitting the focus.</div>
+        </div>
+        <div class="s-right">
+          <span class="s-price">From €55 / person</span>
+          <span class="s-arrow">→</span>
+        </div>
+      </div>
+      <div class="service-card reveal">
+        <div class="s-num">03</div>
+        <div class="s-body">
+          <div class="s-title">Monthly block</div>
+          <div class="s-desc">8 sessions + video analysis + a structured progression plan. For players serious about speed.</div>
+        </div>
+        <div class="s-right">
+          <span class="s-price">From €540 / mo</span>
+          <span class="s-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE QUOTE -->
+<div class="quote-section">
+  <div class="quote-track">
+    <span class="quote-piece">"The best investment I've made in my game</span>
+    <span class="quote-piece lit">·</span>
+    <span class="quote-piece">"The best investment I've made in my game</span>
+    <span class="quote-piece lit">·</span>
+    <span class="quote-piece">"The best investment I've made in my game</span>
+    <span class="quote-piece lit">·</span>
+    <span class="quote-piece">"The best investment I've made in my game</span>
+    <span class="quote-piece lit">·</span>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="site" id="testimonials">
+  <div class="testimonial-grid">
+    <div class="testi-card featured reveal">
+      <div class="testi-star">★★★★★</div>
+      <p class="testi-quote">"Six months with Marcos and I went from club doubles to winning my first regional. The technical foundation he builds in month one alone is worth the entire investment."</p>
+      <div class="testi-attr">Elena Fuentes · P3 Player · Madrid</div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-star">★★★★★</div>
+      <p class="testi-quote">"I've had coaches before. Marcos is on a different level — the way he breaks down positioning is something I've never seen taught this clearly."</p>
+      <div class="testi-attr">Javier Mora · P4 Player · Barcelona</div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-star">★★★★★</div>
+      <p class="testi-quote">"The video analysis sessions changed how I watch my own game. I fixed things in two months that I hadn't noticed in three years of playing."</p>
+      <div class="testi-attr">Sofía Ramos · Beginner → P4 · Valencia</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="site" id="contact">
+  <div class="cta-block">
+    <span class="section-label reveal">Ready to start?</span>
+    <h2 class="reveal-heading reveal">Your first session<br><em>is on me.</em></h2>
+    <p class="reveal">45 minutes, no commitment. Just show up and play.</p>
+    <div class="reveal">
+      <button class="btn btn-fill" style="font-size:16px;padding:18px 48px"><span>Book your free trial</span><span class="btn-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="site">
+  <footer>
+    <div class="footer-logo">Padel<em>Studio</em></div>
+    <div class="footer-copy">© 2026 · Madrid</div>
+    <div class="footer-links">
+      <a href="#">Instagram</a>
+      <a href="#">WhatsApp</a>
+      <a href="#">hello@padelstudio.es</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  gsap.to(cursor, { x: mx, y: my, duration: 0.08, ease: 'power2.out' });
+  gsap.to(ring,   { x: mx, y: my, duration: 0.3,  ease: 'power3.out' });
+});
+
+document.querySelectorAll('a, button, .service-card, .stat-card, .testi-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+// ── NAV SCROLL ──
+ScrollTrigger.create({
+  start: 'top -60',
+  onEnter: () => document.getElementById('nav').classList.add('scrolled'),
+  onLeaveBack: () => document.getElementById('nav').classList.remove('scrolled'),
+});
+
+// ── HERO ENTRANCE ──
+const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+tl.to('#heroSvg', { opacity: 0.18, duration: 1.8, ease: 'power2.out' }, 0)
+  .to('.title-inner', {
+    y: 0,
+    duration: 1.1,
+    stagger: 0.12,
+    ease: 'power4.out'
+  }, 0.2)
+  .to('.hero-label', { opacity: 1, y: 0, duration: 0.8 }, 0.5)
+  .to('.hero-bottom', { opacity: 1, y: 0, duration: 0.8 }, 0.8);
+
+// ── SCROLL REVEALS ──
+gsap.utils.toArray('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 36 },
+    {
+      opacity: 1, y: 0, duration: 0.9,
+      ease: 'power3.out',
+      delay: (i % 3) * 0.08,
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+gsap.utils.toArray('.reveal-left').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, x: -36 },
+    { opacity: 1, x: 0, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%' }
+    }
+  );
+});
+
+gsap.utils.toArray('.reveal-scale').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, scale: 0.94 },
+    { opacity: 1, scale: 1, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%' }
+    }
+  );
+});
+
+// ── PARALLAX COURT ──
+gsap.to('#heroSvg', {
+  yPercent: 20,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: true
+  }
+});
+
+// ── STAT COUNTER ANIMATION ──
+const counters = [
+  { el: document.querySelectorAll('.stat-num')[0], end: 340, suffix: '+', prefix: '', italic: true },
+  { el: document.querySelectorAll('.stat-num')[1], end: 12, suffix: 'yr', prefix: '', italic: false },
+  { el: document.querySelectorAll('.stat-num')[2], end: 94, suffix: '%', prefix: '', italic: false },
+];
+
+counters.forEach(c => {
+  ScrollTrigger.create({
+    trigger: c.el,
+    start: 'top 85%',
+    once: true,
+    onEnter: () => {
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: c.end,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => {
+          const v = Math.round(obj.val);
+          if (c.italic) {
+            c.el.innerHTML = `<em>${v}</em>${c.suffix}`;
+          } else {
+            c.el.innerHTML = `${v}<em>${c.suffix}</em>`;
+          }
+        }
+      });
+    }
+  });
+});
+
+// ── MAGNETIC BUTTONS ──
+document.querySelectorAll('.btn, .nav-cta').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2;
+    const y = e.clientY - r.top - r.height / 2;
+    gsap.to(btn, { x: x * 0.22, y: y * 0.22, duration: 0.4, ease: 'power2.out' });
+  });
+  btn.addEventListener('mouseleave', () => {
+    gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
+  });
+});
+
+// ── SERVICE CARD HOVER SOUND (visual only via scale) ──
+document.querySelectorAll('.service-card').forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    gsap.to(card, { scaleX: 1.005, scaleY: 1.008, duration: 0.3, ease: 'power2.out' });
+  });
+  card.addEventListener('mouseleave', () => {
+    gsap.to(card, { scaleX: 1, scaleY: 1, duration: 0.4, ease: 'elastic.out(1, 0.6)' });
+  });
+});
+</script>
+</body>
+</html>
